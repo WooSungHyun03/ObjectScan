@@ -82,6 +82,11 @@ test("verified login, private project, real signed upload, object/scene separati
     await expect(
       page.getByText("앞에서 선택한 사진 1장이 준비되어 있습니다."),
     ).toBeVisible();
+    const adminPage = await page.goto("/admin");
+    expect(adminPage?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "운영 관리" })).toHaveCount(
+      0,
+    );
     // A disposable order fixture tests review/authorization only. No provider payment is made.
     if (process.env.TEST_EDUCATION_MODE === "true") {
       await page.goto("/billing");
