@@ -82,6 +82,8 @@ test("editor transforms, undo/redo, simplify and real GLB download roundtrip", a
   await expect(page.getByText("포함됨", { exact: true })).toBeVisible();
   await rendered(page);
   const validTriangles = await page.getByTestId("editor-triangles").innerText();
+  // setInputFiles ignores `disabled`; a file sent while the previous load is busy is dropped.
+  await expect(page.locator("input[type=file]")).toBeEnabled();
   await page.locator("input[type=file]").setInputFiles({
     name: "broken.glb",
     mimeType: "model/gltf-binary",

@@ -1,6 +1,8 @@
 const hiddenTerms =
   /Pixal3D|pixal3d|SAM2|Object[- ]Aware Loss|object_aware_loss|Gaussian Wrapping|gaussian_wrapping|COLMAP|TSDF|2DGS|DINOv3|TRELLIS(?:\.2)?|RMBG[- ]?2\.0|objectmark|flow matching/gi;
-export function customerText(value: string) {
+export function customerText(value: string): string {
+  // finish_job stores the raw error code (e.g. MODEL_UNAVAILABLE) as the event message.
+  if (/^[A-Z][A-Z0-9_]+$/.test(value)) return customerError(value);
   if (
     /Traceback|File \"|\/(?:home|tmp|root|usr|var|opt|mnt)\/|CUDA|CUBLAS|RuntimeError|https?:\/\/[^ ]+[?].*(token|signature)/i.test(
       value,
@@ -86,7 +88,7 @@ const messages: Record<string, string> = {
     "이 에셋을 찾을 수 없거나 이용 권한이 없습니다. 환불된 주문의 에셋은 받을 수 없습니다.",
   NO_INCLUDED_IMAGES: "제외하지 않은 사진을 한 장 이상 남겨 주세요.",
 };
-export function customerError(code?: string, detail?: string) {
+export function customerError(code?: string, detail?: string): string {
   if (code && messages[code]) return messages[code];
   const text = detail ?? code ?? "";
   if (!/[가-힣]/.test(text))
