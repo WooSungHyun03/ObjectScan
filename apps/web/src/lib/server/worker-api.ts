@@ -97,6 +97,22 @@ async function manifest(job: Record<string, unknown>) {
     real_gpu_required: job.kind === "generation",
   };
 }
+const workerIdentitySchema = z
+  .object({
+    worker_id: z.string().min(1).max(80),
+    models: z
+      .array(
+        z.enum([
+          "sam2",
+          "colmap",
+          "pixal3d",
+          "object_aware_loss",
+          "gaussian_wrapping",
+        ]),
+      )
+      .max(5),
+  })
+  .strict();
 export async function workerRoute(req: Request, path: string[]) {
   if (req.method !== "POST") fail(405, "POST_REQUIRED");
   workerAuth(req);
@@ -104,25 +120,7 @@ export async function workerRoute(req: Request, path: string[]) {
   const db = adminClient(),
     op = path[0];
   if (op === "heartbeat-idle") {
-    const v = await input(
-      req,
-      z
-        .object({
-          worker_id: z.string().min(1).max(80),
-          models: z
-            .array(
-              z.enum([
-                "sam2",
-                "colmap",
-                "pixal3d",
-                "object_aware_loss",
-                "gaussian_wrapping",
-              ]),
-            )
-            .max(5),
-        })
-        .strict(),
-    );
+    const v = await input(req, workerIdentitySchema);
     const { error } = await db
       .from("worker_slot")
       .update({
@@ -136,25 +134,7 @@ export async function workerRoute(req: Request, path: string[]) {
     return json({ ok: true });
   }
   if (op === "claim") {
-    const v = await input(
-      req,
-      z
-        .object({
-          worker_id: z.string().min(1).max(80),
-          models: z
-            .array(
-              z.enum([
-                "sam2",
-                "colmap",
-                "pixal3d",
-                "object_aware_loss",
-                "gaussian_wrapping",
-              ]),
-            )
-            .max(5),
-        })
-        .strict(),
-    );
+    const v = await input(req, workerIdentitySchema);
     const { data, error } = await db.rpc("claim_job", {
       p_worker: v.worker_id,
       p_models: v.models,

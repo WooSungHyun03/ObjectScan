@@ -44,11 +44,6 @@ export function pricingTier(count: number) {
   const lower = Math.floor((count - 1) / 20) * 20 + 1;
   return { lower, upper: lower + 19, key: `${lower}-${lower + 19}` };
 }
-export const pricingTiers = Array.from({ length: 10 }, (_, i) => ({
-  lower: i * 20 + 1,
-  upper: i * 20 + 20,
-  key: `${i * 20 + 1}-${i * 20 + 20}`,
-}));
 export const selectionSchema = z.discriminatedUnion("kind", [
   z
     .object({

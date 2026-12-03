@@ -15,6 +15,11 @@ test("technical worker messages and model failures have Korean customer copy", (
     "Traceback /home/user/run.py",
   ])
     expect(customerText(input)).not.toMatch(forbidden);
+  expect(customerText("MODEL_UNAVAILABLE")).toBe(
+    customerError("MODEL_UNAVAILABLE"),
+  );
+  expect(customerText("LEASE_EXPIRED")).not.toMatch(/[A-Z_]{4,}/);
+  expect(customerText("작업 종료 확인")).toBe("작업 종료 확인");
   expect(customerError("GPU_OOM")).toContain("사진을 줄이");
   expect(customerError("UNKNOWN_INTERNAL")).toMatch(/[가-힣]/);
 });
